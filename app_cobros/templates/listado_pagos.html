@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Listado de Pagos y Estados{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">📑 Listado de Obligaciones de Pago</h1>
+    
+    <div class="card p-3 mb-4">
+        <h5>Filtrar por Estado</h5>
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('listado_pagos') }}" class="btn {% if filtro_activo == 'Todos' %}btn-primary{% else %}btn-outline-primary{% endif %}">Mostrar Todos</a>
+            <a href="{{ url_for('listado_pagos', estado='Pendiente') }}" class="btn {% if filtro_activo == 'Pendiente' %}btn-danger{% else %}btn-outline-danger{% endif %}">Faltan Pagar (Pendientes/Parciales)</a>
+            <a href="{{ url_for('listado_pagos', estado='Pagado') }}" class="btn {% if filtro_activo == 'Pagado' %}btn-success{% else %}btn-outline-success{% endif %}">Pagados (Completos)</a>
+        </div>
+    </div>
+
+    {% if pagos|length > 0 %}
+    <div class="table-responsive">
+        <table class="table table-hover table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Inquilino</th>
+                    <th>Concepto</th>
+                    <th>Monto Total</th>
+                    <th>Monto Pagado</th>
+                    <th>Saldo Pendiente</th>
+                    <th>Vencimiento</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pago in pagos %}
+                <tr class="{{ pago.color_class }}">
+                    <td>{{ pago.inquilino }}</td>
+                    <td>{{ pago.concepto }}</td>
+                    <td>S/ {{ "{:,.2f}".format(pago.monto_total) }}</td>
+                    <td>S/ {{ "{:,.2f}".format(pago.monto_pagado) }}</td>
+                    <td>S/ {{ "{:,.2f}".format(pago.saldo_pendiente) }}</td>
+                    <td>{{ pago.fecha_vencimiento }}</td>
+                    <td>
+                        <span class="badge bg-secondary">{{ pago.estado_display }}</span>
+                    </td>
+                    <td>
+                        {% if pago.saldo_pendiente > 0 %}
+                            <a href="{{ url_for('cobrar') }}?pago_id={{ pago.id }}" class="btn btn-sm btn-info text-white">Registrar Abono</a>
+                        {% elif pago.ultimo_comprobante_id %}
+                            <a href="{{ url_for('ver_comprobante', comprobante_id=pago.ultimo_comprobante_id) }}" class="btn btn-sm btn-secondary">Ver Comprobante</a>
+                        {% else %}
+                            <button class="btn btn-sm btn-secondary" disabled>Ver Comprobante</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-info">No hay pagos registrados con el filtro actual. <a href="{{ url_for('crear_obligaciones') }}">¿Deseas crear obligaciones masivas?</a></div>
+    {% endif %}
+
+{% endblock %}

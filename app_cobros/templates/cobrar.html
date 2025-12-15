@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Abono/Cobro{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">💵 Registrar Abono o Pago Completo</h1>
+    <p>Seleccione la **obligación pendiente** a la que se aplicará el monto de este cobro.</p>
+    
+    <div class="card p-4">
+        <form method="POST" action="{{ url_for('cobrar') }}">
+            <div class="mb-3">
+                <label for="pago_id" class="form-label">Obligación Pendiente a Cobrar</label>
+                <select class="form-select" id="pago_id" name="pago_id" required>
+                    <option value="">Seleccione una deuda pendiente...</option>
+                    {% for pago in pagos_pendientes %}
+                    <option value="{{ pago.ID_Pago }}">
+                        {{ pago.inquilino.Nombre }} {{ pago.inquilino.Apellido }} | 
+                        {{ pago.tipopago.Nombre }} | 
+                        Monto: S/{{ "{:,.2f}".format(pago.Monto_Total) }} |
+                        Pendiente: S/{{ "{:,.2f}".format(pago.Monto_Total - pago.Monto_Pagado) }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label for="monto_abonado" class="form-label">Monto que el Inquilino Paga Ahora (S/)</label>
+                <input type="number" class="form-control" id="monto_abonado" name="monto_abonado" step="0.01" min="0.01" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="fecha_pago" class="form-label">Fecha de Pago</label>
+                <input type="date" class="form-control" id="fecha_pago" name="fecha_pago" value="{{ fecha_hoy }}" required>
+            </div>
+            
+            <button type="submit" class="btn btn-success mt-3">✅ Registrar Abono y Actualizar Estado</button>
+        </form>
+    </div>
+{% endblock %}

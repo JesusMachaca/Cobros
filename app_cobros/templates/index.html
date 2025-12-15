@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Balance General{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">📊 Balance General de Pagos</h1>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-header">Pendiente de Cobro</div>
+                <div class="card-body">
+                    <h5 class="card-title">S/ {{ "{:,.2f}".format(balance.total_pendiente) }}</h5>
+                    <p class="card-text">{{ balance.recibos_pendientes }} pagos vencidos/pendientes.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">Cobrado este Mes</div>
+                <div class="card-body">
+                    <h5 class="card-title">S/ {{ "{:,.2f}".format(balance.total_pagado_mes) }}</h5>
+                    <p class="card-text">Total de ingresos registrados.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+             <div class="card bg-light mb-3">
+                <div class="card-header">Acciones Rápidas</div>
+                <div class="card-body">
+                    <a href="{{ url_for('cobrar') }}" class="btn btn-primary w-100">Registrar Nuevo Cobro</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h2 class="mt-5">Listado de Pagos Pendientes (Próximamente...)</h2>
+    <p>Aquí se mostraría una tabla con los pagos de la tabla **PAGO** donde `ID_EstadoPago` sea 'Pendiente'.</p>
+
+{% endblock %}
